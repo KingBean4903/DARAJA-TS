@@ -4,6 +4,7 @@ import type { CircuitBreakerConfig, CircuitStateChangeEvent } from './circuit-br
 export type MpesaEnvironment = 'sandbox' | 'production';
 
 export type IdempotencyStatus = 'in_progress' | 'completed';
+import * as z from "zod"; 
 
 export interface IdempotencyRecord<T = unknown> {
   status: IdempotencyStatus;
@@ -161,16 +162,16 @@ export interface CachedToken {
   expiresAt: number;
 }
 
-export interface StkPushRequest {
-  amount: number;
-  phone: string;
-  accountReference: string;
-  transactionDesc?: string;
-  callbackUrl?: string;
-  tillNumber?: string;
-  transactionType?: 'CustomerPayBillOnline' | 'CustomerBuyGoodsOnline';
-  partyB?: string;
-}
+const StkPushRequest = z.object({
+  amount: z.int(),
+  phone: z.string(),
+  accountReference: z.string(),
+  transactionDesc: z.string().optional(),
+  callbackUrl: z.url(),
+  tillNumber: z.string(),
+  transactionType: z.enum(['CustomerPayBillOnline', 'CustomerBuyGoodsOnline']),
+  partyB: z.string().optional()
+});
 
 export interface StkPushResponse {
   MerchantRequestID: string;
@@ -382,3 +383,6 @@ export interface MpesaCallback {
     };
   };
 }
+
+// Contracts 
+export type StkPushRequest = z.infer<typeof StkPushRequest>;

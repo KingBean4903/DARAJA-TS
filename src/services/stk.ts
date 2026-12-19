@@ -33,7 +33,8 @@ export class StkService {
     params: StkPushRequest,
     requestOptions?: RequestOptions,
   ): Promise<StkPushResponse> {
-    this.validateSTKPushParams(params);
+
+    // this.validateSTKPushParams(params);
 
     const {
       amount,
@@ -46,14 +47,16 @@ export class StkService {
       partyB,
     } = params;
 
-    validateAmount(amount);
+    //validateAmount(amount);
+
     const formattedPhone = formatPhoneNumber(phone);
 
     const finalCallbackUrl = callbackUrl || this.config.callbackUrl;
     if (!finalCallbackUrl) {
       throw new ValidationError('Callback URL is required');
     }
-    validateUrl(finalCallbackUrl, 'callbackUrl');
+
+    // validateUrl(finalCallbackUrl, 'callbackUrl');
 
     const resolvedTransactionType =
       transactionType ?? (tillNumber ? 'CustomerBuyGoodsOnline' : 'CustomerPayBillOnline');
