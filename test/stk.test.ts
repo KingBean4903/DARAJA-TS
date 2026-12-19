@@ -222,4 +222,7 @@ describe('STK Push Service', () => {
       expect(res.CheckoutRequestID).toBe('cr_1');
     });
   });
+
+
+
 });
