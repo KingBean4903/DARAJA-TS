@@ -6,6 +6,7 @@ import {
   StkQueryResponse,
   MpesaConfig,
   RequestOptions,
+  StkPushRequestSchema
 } from '../core/types';
 import { TokenManager } from '../core/token';
 import {
@@ -17,6 +18,8 @@ import {
 } from '../core/utils';
 import { MissingConfigError, ValidationError } from '../core/errors';
 import { authenticatedPost } from '../core/client';
+import * as z from 'zod';
+
 
 export class StkService {
   private readonly httpClient: AxiosInstance;
@@ -34,7 +37,11 @@ export class StkService {
     requestOptions?: RequestOptions,
   ): Promise<StkPushResponse> {
 
-    // this.validateSTKPushParams(params);
+    const vParams = StkPushRequestSchema.safeParse(params);
+
+    if (!vParams.success) {
+        throw new ValidationError(z.prettifyError(vParams.error));
+    }
 
     const {
       amount,
@@ -45,9 +52,7 @@ export class StkService {
       tillNumber,
       transactionType,
       partyB,
-    } = params;
-
-    //validateAmount(amount);
+    } = vParams.data;
 
     const formattedPhone = formatPhoneNumber(phone);
 
@@ -56,7 +61,7 @@ export class StkService {
       throw new ValidationError('Callback URL is required');
     }
 
-    // validateUrl(finalCallbackUrl, 'callbackUrl');
+    validateUrl(finalCallbackUrl, 'callbackUrl');
 
     const resolvedTransactionType =
       transactionType ?? (tillNumber ? 'CustomerBuyGoodsOnline' : 'CustomerPayBillOnline');

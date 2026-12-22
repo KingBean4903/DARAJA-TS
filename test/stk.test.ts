@@ -14,6 +14,9 @@ import {
   InvalidUrlError,
   TimeoutError,
 } from '../src/core/errors';
+import { 
+  StkPushRequest,
+  StkPushRequestSchema } from '../src/core/types';
 
 describe('STK Push Service', () => {
   let mpesa: Mpesa;
@@ -139,7 +142,7 @@ describe('STK Push Service', () => {
         noCallbackMpesa.stkPush({
           amount: 100,
           phone: '0712345678',
-          accountReference: 'Test',
+          accountReference: 'Test'
         }),
       ).rejects.toThrow(ValidationError);
     });
@@ -196,6 +199,66 @@ describe('STK Push Service', () => {
 
       expect(mock.history.post.length).toBe(1);
     });
+
+
+    it('should reject structurally different payload', () => {
+        mpesa.stkPush({
+            amount: 100,
+            phone: '0712345678',
+            accountReference: 'BIG TRXN',
+            foobar: 5000,
+        }).toThrow(ValidationError);
+    })
+    
+    it('should fail as extra keys are not stripped', () => {
+      
+        const evilPayload: StkPushRequest = {
+            amount: 100,
+            phone: '0712345678',
+            accountReference: 'BIG TRXN',
+            foobar: 'Evil payload',
+        };
+
+        expect(evilPayload).toEqual({
+            amount: 100,
+            phone: '0712345678',
+            accountReference: 'BIG TRXN',
+        })
+
+
+    });
+
+    it('should pass as zod will strip extra keys', () => {
+        const parsed = StkPushRequestSchema.parse({
+            amount: 100,
+            phone: '0712345678',
+            accountReference: 'BIG TRXN',
+            foobar: 5000,
+        })
+
+        expect(parsed).toEqual({
+              amount: 100,
+              phone: '0712345678',
+              accountReference: 'BIG TRXN',
+        })
+    });
+
+
+    it('should fail as extra keys are stripped', () => {
+        const parsed = StkPushRequestSchema.parse({
+            amount: 100,
+            phone: '0712345678',
+            accountReference: 'BIG TRXN',
+            foobar: 5000,
+        })
+
+        expect(parsed).toEqual({
+              amount: 100,
+              phone: '0712345678',
+              accountReference: 'BIG TRXN',
+              foobar: 5000
+        })
+    })
   });
 
   describe('stkQuery', () => {
@@ -222,7 +285,8 @@ describe('STK Push Service', () => {
       expect(res.CheckoutRequestID).toBe('cr_1');
     });
   });
+    
 
-
+    
 
 });

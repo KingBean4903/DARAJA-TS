@@ -25,6 +25,11 @@ import {
   InvalidUrlError,
   ValidationError,
 } from '../src/core/errors';
+import { StkPushRequestSchema } from '../src/core/types';
+import * as z from 'zod';
+
+
+
 
 describe('Utils - formatPhoneNumber', () => {
   it('should format phone number starting with 0', () => {
@@ -65,11 +70,70 @@ describe('Utils - formatPhoneNumber', () => {
   });
 });
 
+describe('StkPushRequestSchema - validateAmount', () => {
+
+  it('should not accept negative integers', () => {
+
+    const validateStkData = { 
+                amount: -1, 
+                phone: '0715649205' 
+    };
+
+    const parsedSchema = StkPushRequestSchema
+                .safeParse(validateStkData);
+
+    expect(parsedSchema.success).toBe(false);
+
+
+  });
+
+  it('should not accept negative integers', () => {
+
+    const validateStkData = { 
+                amount: -1, 
+                phone: '0715649205' 
+    };
+
+    const parsedSchema = StkPushRequestSchema
+                .safeParse(validateStkData);
+
+    expect(parsedSchema.success).toBe(false);
+
+
+  });
+
+  it('should pass on phone validation', () => {
+
+    const validateStkData = { 
+                amount: 100, 
+                phone: '0712345678' 
+    };
+
+    const parsedSchema = StkPushRequestSchema
+                .safeParse(validateStkData);
+
+
+    expect(parsedSchema.data).toEqual(
+            expect.objectContaining({
+                'amount': 100,
+                'phone': '254712345678'
+            })
+    );
+
+
+
+  });
+
+
+});
+
 describe('Utils - validateAmount', () => {
   it('should accept valid integer amounts >= 1', () => {
     expect(() => validateAmount(100)).not.toThrow();
     expect(() => validateAmount(1)).not.toThrow();
   });
+
+
 
   it('should throw InvalidAmountError for invalid or decimal amounts', () => {
     expect(() => validateAmount(0)).toThrow(InvalidAmountError);

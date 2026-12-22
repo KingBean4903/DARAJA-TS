@@ -162,14 +162,27 @@ export interface CachedToken {
   expiresAt: number;
 }
 
-const StkPushRequest = z.object({
-  amount: z.int(),
-  phone: z.string(),
-  accountReference: z.string(),
+export const StkPushRequestSchema = z.object({
+  amount: z.number({ error : 'Invaild amount '}).gt(0),
+  phone: z.string({ error: 'Invalid Phonenumber'}).transform((val) => {
+      let cleaned = val.replace(/\D/g, '');
+
+        if (cleaned.startsWith('0')) {
+          cleaned = '254' + cleaned.substring(1);
+        } else if (cleaned.startsWith('7')) {
+          cleaned = '254' + cleaned;
+        } else if (cleaned.startsWith('1')) {
+          cleaned = '254' + cleaned;
+        }
+
+        return cleaned;
+  }),
+  accountReference: z.string().optional(),
   transactionDesc: z.string().optional(),
-  callbackUrl: z.url(),
-  tillNumber: z.string(),
-  transactionType: z.enum(['CustomerPayBillOnline', 'CustomerBuyGoodsOnline']),
+  callbackUrl: z.url({ protocol: /^https$/ })
+                  .optional(),
+  tillNumber: z.string().optional(),
+  transactionType: z.enum(['CustomerPayBillOnline', 'CustomerBuyGoodsOnline']).optional(),
   partyB: z.string().optional()
 });
 
@@ -385,4 +398,4 @@ export interface MpesaCallback {
 }
 
 // Contracts 
-export type StkPushRequest = z.infer<typeof StkPushRequest>;
+export type StkPushRequest = z.infer<typeof StkPushRequestSchema>;
