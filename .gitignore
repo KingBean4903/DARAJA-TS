@@ -43,3 +43,5 @@ demo.http
 changes.diff
 humanize.js
 strip-comments.js
+
+*.docx
